@@ -769,23 +769,10 @@
         <p class="clear">{{ submission.notes|raw }}</p>
         {% endif %}
 
-        <h2 class="section-title">{% trans %}Learn more{% endtrans %}</h2>
-
-        <div class="clear"></div>
-
         {% set submission_images = [] %}
         {% for file in submission.attachments if file.uploadType.slug == 'image' %}
             {% set submission_images = submission_images|merge([file]) %}
         {% endfor %}
-
-        {% if submission_images is not empty %}
-            <h2>{% trans %}Images{% endtrans %}</h2>
-            <div class="image-gallery">
-                {% for file in submission_images %}
-                    <img src="{{ absolute_url(asset(file.uri)) }}" alt="">
-                {% endfor %}
-            </div>
-        {% endif %}
 
         {% set submission_videos = [] %}
         {% for file in submission.attachments if file.uploadType.slug == 'video' %}
@@ -796,6 +783,30 @@
         {% for video in submission.otherVideosLinksList %}
             {% set submission_other_videos = submission_other_videos|merge([video]) %}
         {% endfor %}
+
+        {% set submission_documents = [] %}
+        {% for file in submission.attachments if file.uploadType.slug == 'document' %}
+            {% set submission_documents = submission_documents|merge([file]) %}
+        {% endfor %}
+
+        {% set submission_other_documents = [] %}
+        {% for file in submission.attachments if file.uploadType.slug == 'others' %}
+            {% set submission_other_documents = submission_other_documents|merge([file]) %}
+        {% endfor %}
+
+        {% if submission.relatedLinksList or submission_images is not empty or submission_videos is not empty or submission_other_videos is not empty or submission_documents is not empty or submission_other_documents is not empty %}
+        <h2 class="section-title">{% trans %}Learn more{% endtrans %}</h2>
+        <div class="clear"></div>
+        {% endif %}
+
+        {% if submission_images is not empty %}
+            <h2>{% trans %}Images{% endtrans %}</h2>
+            <div class="image-gallery">
+                {% for file in submission_images %}
+                    <img src="{{ absolute_url(asset(file.uri)) }}" alt="">
+                {% endfor %}
+            </div>
+        {% endif %}
 
         {% if submission_videos is not empty or submission_other_videos is not empty %}
             <h2>{% trans %}Videos{% endtrans %}</h2>
@@ -819,16 +830,6 @@
                 {% endfor %}
             </div>
         {% endif %}
-
-        {% set submission_documents = [] %}
-        {% for file in submission.attachments if file.uploadType.slug == 'document' %}
-            {% set submission_documents = submission_documents|merge([file]) %}
-        {% endfor %}
-
-        {% set submission_other_documents = [] %}
-        {% for file in submission.attachments if file.uploadType.slug == 'others' %}
-            {% set submission_other_documents = submission_other_documents|merge([file]) %}
-        {% endfor %}
 
         {% if submission_documents is not empty or submission_other_documents is not empty %}
             <h2>{% trans %}Files{% endtrans %}</h2>
