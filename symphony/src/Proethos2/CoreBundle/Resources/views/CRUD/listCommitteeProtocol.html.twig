@@ -123,15 +123,38 @@
                         {% set currentParams = app.request.query.all %}
                         {% set routeName = app.request.attributes.get('_route') %}
 
+                        {% set maxPages = 5 %}
+                        {% set half = (maxPages // 2) %}
+
+                        {% set start = max(1, currentPage - half) %}
+                        {% set end = min(pagesCount, start + maxPages - 1) %}
+
+                        {% set start = max(1, end - maxPages + 1) %}
+
                         <nav class="center">
                             <ul class="pagination">
+                                {# First page button #}
                                 <li class="page-item {{ currentPage <= 1 ? 'disabled' }}">
-                                    <a class="page-link" href="{{ path(routeName, currentParams|merge({'page': currentPage - 1})) }}">
-                                        {% trans %}Previous{% endtrans %}
+                                    <a class="page-link" href="{{ currentPage <= 1 ? '#' : path(routeName, currentParams|merge({'page': 1})) }}">
+                                        &lt;&lt;
                                     </a>
                                 </li>
 
-                                {% for i in 1..pagesCount %}
+                                {# Previous Page button #}
+                                <li class="page-item {{ currentPage <= 1 ? 'disabled' }}">
+                                    <a class="page-link" href="{{ currentPage <= 1 ? '#' : path(routeName, currentParams|merge({'page': currentPage - 1})) }}">
+                                        &lt;
+                                    </a>
+                                </li>
+
+                                {% if start > 1 %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                {% endif %}
+
+                                {# Page interval #}
+                                {% for i in start..end %}
                                     <li class="page-item {{ currentPage == i ? 'active' }}">
                                         <a class="page-link" href="{{ path(routeName, currentParams|merge({'page': i})) }}">
                                             {{ i }}
@@ -139,9 +162,23 @@
                                     </li>
                                 {% endfor %}
 
+                                {% if end < pagesCount %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                {% endif %}
+
+                                {# Next Page button #}
                                 <li class="page-item {{ currentPage >= pagesCount ? 'disabled' }}">
-                                    <a class="page-link" href="{{ path(routeName, currentParams|merge({'page': currentPage + 1})) }}">
-                                        {% trans %}Next{% endtrans %}
+                                    <a class="page-link" href="{{ currentPage >= pagesCount ? '#' : path(routeName, currentParams|merge({'page': currentPage + 1})) }}">
+                                        &gt;
+                                    </a>
+                                </li>
+
+                                {# Last Page button #}
+                                <li class="page-item {{ currentPage >= pagesCount ? 'disabled' }}">
+                                    <a class="page-link" href="{{ currentPage >= pagesCount ? '#' : path(routeName, currentParams|merge({'page': pagesCount})) }}">
+                                        &gt;&gt;
                                     </a>
                                 </li>
                             </ul>
